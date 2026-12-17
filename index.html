@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ফটোকার্ড মেকার</title>
+<style>
+@font-face{font-family:"Hind Siliguri";font-weight:500;src:url(assets/fonts/hind-siliguri-bengali-500-normal.woff2) format("woff2");unicode-range:U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Hind Siliguri";font-weight:600;src:url(assets/fonts/hind-siliguri-bengali-600-normal.woff2) format("woff2");unicode-range:U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Hind Siliguri";font-weight:700;src:url(assets/fonts/hind-siliguri-bengali-700-normal.woff2) format("woff2");unicode-range:U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Hind Siliguri";font-weight:600;src:url(assets/fonts/hind-siliguri-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Hind Siliguri";font-weight:700;src:url(assets/fonts/hind-siliguri-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+
+@font-face{font-family:"Noto Sans Bengali";font-weight:600;src:url(assets/fonts/noto-sans-bengali-bengali-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans Bengali";font-weight:700;src:url(assets/fonts/noto-sans-bengali-bengali-700-normal.woff2) format("woff2")}
+:root{--green:#0d4a22;--ink:#0b3d1d;--yellow:#ffe500}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hind Siliguri",system-ui,sans-serif;background:#eef1ee;color:#1b2a20}
+.app{display:grid;grid-template-columns:360px 1fr;gap:24px;max-width:1200px;margin:0 auto;padding:20px}
+@media(max-width:860px){.app{grid-template-columns:1fr}}
+
+/* ---------- controls ---------- */
+.panel{background:#fff;border-radius:14px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.08);align-self:start}
+.panel h1{font-size:20px;margin:0 0 14px}
+.panel h2{font-size:14px;margin:18px 0 8px;color:#456}
+label{font-size:13px;color:#456;display:block;margin-bottom:4px}
+input[type=text],input[type=url]{width:100%;padding:10px 12px;border:1px solid #c9d3cc;border-radius:8px;font:inherit;font-size:15px}
+button,.btn{font:inherit;font-size:14px;border:0;border-radius:8px;padding:9px 14px;background:#0d4a22;color:#fff;cursor:pointer}
+button.alt,.btn.alt{background:#e6ece8;color:#1b2a20}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.msg{font-size:13px;margin-top:8px;min-height:18px}
+.msg.err{color:#b3261e}.msg.ok{color:#17692f}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.slot{border:1px dashed #b8c4bb;border-radius:10px;padding:6px;text-align:center;font-size:12px}
+.slot .thumb{height:70px;border-radius:6px;background:#eef1ee center/cover no-repeat;margin-bottom:6px;display:grid;place-items:center;color:#8a9a8f}
+.slot .row{justify-content:center;gap:4px}
+.slot button,.slot .btn{padding:4px 8px;font-size:12px}
+input[type=file]{display:none}
+.hint{font-size:12px;color:#6b7d71;margin-top:6px;line-height:1.5}
+input[type=range]{width:100%}
+
+/* ---------- preview ---------- */
+.stage{min-width:0}
+#fit{position:relative;width:100%}
+#scaler{position:absolute;left:0;top:0;transform-origin:0 0}
+
+/* ---------- the card (1080 x 1350) ---------- */
+#card{position:relative;width:1080px;height:1350px;overflow:hidden;background:var(--green);font-family:"Hind Siliguri",sans-serif}
+#card .bg{position:absolute;inset:0;background:
+  radial-gradient(ellipse at 50% 30%,#14602d 0%,#0d4a22 55%,#0a3d1b 100%)}
+#card .dots{position:absolute;left:0;right:0;top:127px;bottom:0;
+  background-image:radial-gradient(rgba(255,255,255,.10) 2.2px,transparent 2.6px);
+  background-size:16px 16px;
+  -webkit-mask-image:
+    radial-gradient(ellipse 260px 150px at 160px 240px,#000 40%,transparent 100%),
+    radial-gradient(ellipse 230px 200px at 330px 420px,#000 40%,transparent 100%),
+    radial-gradient(ellipse 300px 160px at 600px 250px,#000 40%,transparent 100%),
+    radial-gradient(ellipse 200px 230px at 640px 420px,#000 40%,transparent 100%),
+    radial-gradient(ellipse 280px 170px at 900px 270px,#000 40%,transparent 100%),
+    radial-gradient(ellipse 260px 130px at 940px 1230px,#000 40%,transparent 100%),
+    radial-gradient(ellipse 330px 120px at 200px 1230px,#000 40%,transparent 100%),
+    radial-gradient(ellipse 300px 110px at 560px 1250px,#000 40%,transparent 100%);
+  mask-image:
+    radial-gradient(ellipse 260px 150px at 160px 240px,#000 40%,transparent 100%),
+    radial-gradient(ellipse 230px 200px at 330px 420px,#000 40%,transparent 100%),
+    radial-gradient(ellipse 300px 160px at 600px 250px,#000 40%,transparent 100%),
+    radial-gradient(ellipse 200px 230px at 640px 420px,#000 40%,transparent 100%),
+    radial-gradient(ellipse 280px 170px at 900px 270px,#000 40%,transparent 100%),
+    radial-gradient(ellipse 260px 130px at 940px 1230px,#000 40%,transparent 100%),
+    radial-gradient(ellipse 330px 120px at 200px 1230px,#000 40%,transparent 100%),
+    radial-gradient(ellipse 300px 110px at 560px 1250px,#000 40%,transparent 100%)}
+#card .header{position:absolute;left:0;top:0;width:100%;height:127px;background:#fff}
+#card .date{position:absolute;left:65px;top:0;height:127px;display:flex;align-items:center;
+  font-family:"Noto Sans Bengali","Hind Siliguri",sans-serif;font-size:32px;font-weight:700;color:var(--ink);outline:none;white-space:nowrap;padding-bottom:6px}
+#card .logo{position:absolute;right:130px;top:6px;height:116px;width:auto;object-fit:contain}
+#card .title{position:absolute;left:120px;right:120px;top:150px;height:270px;display:flex;align-items:center;justify-content:center;
+  text-align:center;color:#fff;font-weight:700;line-height:1.32;outline:none;font-size:62px}
+#card .title>div{width:100%;outline:none;word-break:break-word}
+#card .title .hl,#card .title font{color:var(--yellow)}
+#card .frame{position:absolute;left:30px;top:447px;width:1020px;height:678px;border-radius:44px;padding:7px;
+  background:linear-gradient(135deg,#b08a3e 0%,#f6e58a 30%,#b08a3e 55%,#f6e58a 80%,#b08a3e 100%);
+  box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#card .collage{width:100%;height:100%;border-radius:38px;overflow:hidden;display:grid;gap:3px;background:#fff}
+#card .collage .cell{background:#1c5a30 center/cover no-repeat;min-width:0;min-height:0}
+#card .collage.n1{grid-template:1fr/1fr}
+#card .collage.n2{grid-template:1fr/1fr 1fr}
+#card .collage.n3{grid-template:1fr 1fr/1fr 1fr}
+#card .collage.n3 .cell:nth-child(3){grid-column:1/3}
+#card .collage.n4{grid-template:1fr 1fr/1fr 1fr}
+#card .collage .empty{display:grid;place-items:center;color:#8fb59a;font-size:34px}
+#card .base{position:absolute;left:0;right:0;bottom:0;height:7px;background:linear-gradient(90deg,#b08a3e,#f6e58a,#b08a3e)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== controls ===== -->
+  <div class="panel">
+    <h1>ফটোকার্ড মেকার</h1>
+
+    <label for="link">নিউজের লিংক</label>
+    <input id="link" type="url" placeholder="https://...">
+    <div class="row" style="margin-top:8px">
+      <button id="go">কার্ড বানাও</button>
+    </div>
+    <div id="msg" class="msg"></div>
+
+    <h2>টাইটেল</h2>
+    <div class="row">
+      <button id="hlBtn" class="alt" style="background:#ffe500;color:#222">হাইলাইট</button>
+      <button id="whBtn" class="alt">সাদা করো</button>
+    </div>
+    <div class="hint">কার্ডের ওপরে টাইটেলে ক্লিক করে যা খুশি লিখুন বা বদলান। কোনো অংশ সিলেক্ট করে “হাইলাইট” চাপলে সেটা হলুদ হবে।</div>
+    <label style="margin-top:10px">লেখার সাইজ <span id="fsVal" style="float:right">অটো</span></label>
+    <input id="fs" type="range" min="36" max="80" value="62">
+    <button id="fsAuto" class="alt" style="margin-top:6px;padding:5px 10px;font-size:12px">অটো সাইজ</button>
+
+    <h2>ছবি (সর্বোচ্চ ৪টি, কোলাজ হবে)</h2>
+    <div class="slots" id="slots"></div>
+    <div class="hint">১ নম্বর ছবি লিংক থেকে নিজে বসবে। বাকিগুলো আপলোড করলে কোলাজ হবে।</div>
+
+    <h2>তারিখ ও লোগো</h2>
+    <input id="date" type="text">
+    <div class="row" style="margin-top:8px">
+      <label class="btn alt" style="margin:0">লোগো বদলাও<input id="logoFile" type="file" accept="image/*"></label>
+    </div>
+
+    <div class="row" style="margin-top:20px">
+      <button id="dl" style="flex:1;padding:12px">PNG ডাউনলোড</button>
+    </div>
+  </div>
+
+  <!-- ===== preview ===== -->
+  <div class="stage">
+    <div id="fit">
+      <div id="scaler">
+        <div id="card">
+          <div class="bg"></div>
+          <div class="dots"></div>
+          <div class="header">
+            <div class="date" id="cDate" contenteditable="true" spellcheck="false"></div>
+            <img class="logo" id="cLogo" src="assets/logo.png" alt="">
+          </div>
+          <div class="title"><div id="cTitle" contenteditable="true" spellcheck="false">এখানে নিউজের শিরোনাম আসবে</div></div>
+          <div class="frame"><div class="collage n1" id="collage"></div></div>
+          <div class="base"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/html-to-image.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const bn = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+const today = () => { const d = new Date(); return `${bn(d.getDate())} ${MONTHS[d.getMonth()]}, ${bn(d.getFullYear())}`; };
+
+/* ---------- date ---------- */
+$('#date').value = $('#cDate').textContent = today();
+$('#date').addEventListener('input', e => $('#cDate').textContent = e.target.value);
+$('#cDate').addEventListener('input', e => $('#date').value = e.target.textContent);
+
+/* ---------- scaling ---------- */
+function rescale(){
+  const w = $('#fit').clientWidth, s = Math.min(1, w / 1080);
+  $('#scaler').style.transform = `scale(${s})`;
+  $('#fit').style.height = (1350 * s) + 'px';
+}
+addEventListener('resize', rescale); rescale();
+
+/* ---------- title: auto-fit + highlight ---------- */
+const title = $('#cTitle'), titleBox = title.parentElement;
+let manualSize = null;
+function fitTitle(){
+  if (manualSize){ titleBox.style.fontSize = manualSize + 'px'; $('#fsVal').textContent = manualSize + 'px'; return; }
+  let size = 62; titleBox.style.fontSize = size + 'px';
+  while (size > 38 && title.scrollHeight > 250){ size -= 2; titleBox.style.fontSize = size + 'px'; }
+  $('#fs').value = size; $('#fsVal').textContent = 'অটো (' + size + 'px)';
+}
+title.addEventListener('input', fitTitle);
+title.addEventListener('paste', e => {           // always paste plain text
+  e.preventDefault();
+  const t = (e.clipboardData || window.clipboardData).getData('text/plain').replace(/\s*\n+\s*/g,' ');
+  document.execCommand('insertText', false, t);
+});
+title.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+$('#fs').addEventListener('input', e => { manualSize = +e.target.value; fitTitle(); });
+$('#fsAuto').addEventListener('click', () => { manualSize = null; fitTitle(); });
+
+function colorSelection(color){
+  const sel = getSelection();
+  if (!sel.rangeCount || sel.isCollapsed || !title.contains(sel.anchorNode)){
+    $('#msg').className='msg err'; $('#msg').textContent='আগে কার্ডের টাইটেলের কোনো অংশ সিলেক্ট করুন।'; return;
+  }
+  document.execCommand('styleWithCSS', false, true);
+  document.execCommand('foreColor', false, color);
+  fitTitle();
+}
+// keep selection when pressing the buttons
+['#hlBtn','#whBtn'].forEach(id => $(id).addEventListener('mousedown', e => e.preventDefault()));
+$('#hlBtn').addEventListener('click', () => colorSelection('#ffe500'));
+$('#whBtn').addEventListener('click', () => colorSelection('#ffffff'));
+
+/* ---------- images / collage ---------- */
+const imgs = [null, null, null, null];     // data URLs
+function renderCollage(){
+  const list = imgs.filter(Boolean), c = $('#collage');
+  c.className = 'collage n' + Math.max(1, list.length);
+  c.innerHTML = list.length
+    ? list.map(u => `<div class="cell" style="background-image:url('${u}')"></div>`).join('')
+    : '<div class="cell empty">ছবি নেই</div>';
+  renderSlots();
+}
+function renderSlots(){
+  $('#slots').innerHTML = imgs.map((u, i) => `
+    <div class="slot">
+      <div class="thumb" ${u ? `style="background-image:url('${u}')"` : ''}>${u ? '' : (i+1)}</div>
+      <div class="row">
+        <label class="btn alt" style="margin:0">${u ? 'বদলাও' : 'আপলোড'}<input type="file" accept="image/*" data-i="${i}"></label>
+        ${u ? `<button class="alt" data-clear="${i}">মুছো</button>` : ''}
+      </div>
+    </div>`).join('');
+}
+$('#slots').addEventListener('change', async e => {
+  const i = e.target.dataset.i; if (i === undefined || !e.target.files[0]) return;
+  imgs[i] = await readFile(e.target.files[0]); renderCollage();
+});
+$('#slots').addEventListener('click', e => {
+  const i = e.target.dataset.clear; if (i === undefined) return;
+  imgs[i] = null; renderCollage();
+});
+const readFile = f => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); });
+async function urlToDataUrl(u){
+  const r = await fetch('/api/fetch?img=' + encodeURIComponent(u));
+  if (!r.ok) throw new Error('ছবি আনা যায়নি');
+  return readFile(await r.blob());
+}
+$('#logoFile').addEventListener('change', async e => {
+  if (e.target.files[0]) $('#cLogo').src = await readFile(e.target.files[0]);
+});
+
+/* ---------- link -> card ---------- */
+$('#go').addEventListener('click', async () => {
+  const url = $('#link').value.trim(), msg = $('#msg');
+  if (!url) return;
+  $('#go').disabled = true; msg.className = 'msg'; msg.textContent = 'আনা হচ্ছে…';
+  try {
+    const r = await fetch('/api/fetch?url=' + encodeURIComponent(url));
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'সমস্যা হয়েছে');
+    title.textContent = d.title || '';
+    manualSize = null; fitTitle();
+    if (d.image){
+      try { imgs[0] = await urlToDataUrl(d.image); } catch { msg.className='msg err'; msg.textContent='শিরোনাম এসেছে, কিন্তু ছবি আনা যায়নি। নিজে আপলোড করুন।'; }
+    } else { msg.className='msg err'; msg.textContent='শিরোনাম এসেছে, কিন্তু ছবি পাওয়া যায়নি। নিজে আপলোড করুন।'; }
+    renderCollage();
+    if (imgs[0]){ msg.className = 'msg ok'; msg.textContent = 'হয়ে গেছে। এবার টাইটেল ঠিক করে হাইলাইট দিন।'; }
+  } catch (e) { msg.className = 'msg err'; msg.textContent = e.message; }
+  $('#go').disabled = false;
+});
+$('#link').addEventListener('keydown', e => { if (e.key === 'Enter') $('#go').click(); });
+
+/* ---------- export ---------- */
+$('#dl').addEventListener('click', async () => {
+  const btn = $('#dl'); btn.disabled = true; btn.textContent = 'তৈরি হচ্ছে…';
+  try {
+    await document.fonts.ready;
+    const opts = { width:1080, height:1350, pixelRatio:1, cacheBust:false, style:{ transform:'none', margin:'0' } };
+    await htmlToImage.toPng($('#card'), opts);            // warm-up pass (loads fonts/images)
+    const url = await htmlToImage.toPng($('#card'), opts);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'photocard-' + Date.now() + '.png'; a.click();
+  } catch (e) { $('#msg').className='msg err'; $('#msg').textContent='ডাউনলোডে সমস্যা: ' + e.message; }
+  btn.disabled = false; btn.textContent = 'PNG ডাউনলোড';
+});
+
+renderCollage(); fitTitle();
+document.fonts.ready.then(fitTitle);
+</script>
+</body>
+</html>
